@@ -20,6 +20,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Synced the vendored skills with [arcjet/skills#77](https://github.com/arcjet/skills/pull/77) at `0f5a1d3bc3cb42c33c6bb86cb6fba9743ebedbb8`. The update covers Guard availability handling, HTTP sensitive-info errors, Vercel Eve, and CLI, MCP, and coding-agent setup.
 - Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
   `a3efa1d` (2026-11-11, [arcjet/skills#74](https://github.com/arcjet/skills/pull/74)), which covers skills#69–#74 and
   the docs sync through arcjet-docs#1008. Files were copied at that SHA, then `dprint` was applied. Adds the `integrate-arcjet-guard-google-adk-py` and

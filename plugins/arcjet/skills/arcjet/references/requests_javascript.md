@@ -22,29 +22,30 @@ Pick the adapter for the project's framework, then install it with whichever pac
 
 **Runtime baseline:** **Node.js `>=22.21.0 <23 || >=24.5.0`**, **Bun ≥ 1.3.0**, **Deno** `stable` / `lts`. Node 20 is end-of-life and is no longer supported by the SDK. If the project is below any of these, the install will fail or runtime behavior will misbehave – bump the runtime first.
 
-> _Version info last verified against the published `@arcjet/*` **v1.15.0** on **November 11, 2026**. The Decide timeout defaults to 2000 ms (every adapter, same as Guard). Prompt-injection `threshold` / `score` are **removed**. Numbers in the following table may drift – before relying on them, check the `package.json` of the relevant `@arcjet/*` package at https://github.com/arcjet/arcjet-js (or the published release at https://github.com/arcjet/arcjet-js/releases). Minimums tend to creep upward over time._
+> _Version info last verified against the published `@arcjet/*` **v1.17.0**. The Decide timeout defaults to 2000 ms (every adapter, same as Guard). Prompt-injection `threshold` / `score` are **removed**. Numbers in the following table may drift – before relying on them, check the `package.json` of the relevant `@arcjet/*` package at https://github.com/arcjet/arcjet-js (or the published release at https://github.com/arcjet/arcjet-js/releases). Minimums tend to creep upward over time._
 
-| Framework         | Package                                                   | Min framework version                                                                                                            |
-| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js           | `@arcjet/next`                                            | Next.js 15 or 16 (supported target; SDK peer range is broader)                                                                   |
-| Express / Node.js | `@arcjet/node`                                            | Node `>=22.21.0 <23 \|\| >=24.5.0` (no framework peer). Install `express` yourself if the app uses it – `@arcjet/node` does not. |
-| Fastify           | `@arcjet/fastify`                                         | Fastify ≥ 5                                                                                                                      |
-| NestJS            | `@arcjet/nest`                                            | `@nestjs/common` ^10 \|\| ^11                                                                                                    |
-| SvelteKit         | `@arcjet/sveltekit`                                       | Svelte ^3.54 \|\| ^4 \|\| ^5                                                                                                     |
-| Remix             | `@arcjet/remix`                                           | Remix v2 (v3 was renamed to React Router 7 – use `@arcjet/react-router`)                                                         |
-| React Router      | `@arcjet/react-router`                                    | react-router ≥ 7                                                                                                                 |
-| Astro             | `@arcjet/astro`                                           | Astro ^5.9.3 \|\| ^6 \|\| ^7                                                                                                     |
-| Nuxt              | `@arcjet/nuxt`                                            | `@nuxt/kit` ≥ 4, `@nuxt/schema` ≥ 4                                                                                              |
-| Bun               | `@arcjet/bun`                                             | Bun ≥ 1.3.0                                                                                                                      |
-| Deno              | `@arcjet/deno` (install with `deno add npm:@arcjet/deno`) | Deno `stable` / `lts`                                                                                                            |
-| Hono              | `@arcjet/node` (on Node) or `@arcjet/bun` (on Bun)        | runtime-dependent (see Node/Bun rows)                                                                                            |
+| Framework         | Package                                                                                                                                                                | Min framework version                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js           | `@arcjet/next`                                                                                                                                                         | Next.js 15 or 16 (supported target; SDK peer range is broader)                                                                   |
+| Express / Node.js | `@arcjet/node`                                                                                                                                                         | Node `>=22.21.0 <23 \|\| >=24.5.0` (no framework peer). Install `express` yourself if the app uses it – `@arcjet/node` does not. |
+| Fastify           | `@arcjet/fastify`                                                                                                                                                      | Fastify ≥ 5                                                                                                                      |
+| NestJS            | `@arcjet/nest`                                                                                                                                                         | `@nestjs/common` ^10 \|\| ^11                                                                                                    |
+| SvelteKit         | `@arcjet/sveltekit`                                                                                                                                                    | Svelte ^3.54 \|\| ^4 \|\| ^5                                                                                                     |
+| Remix             | `@arcjet/remix`                                                                                                                                                        | Remix v2 (v3 was renamed to React Router 7 – use `@arcjet/react-router`)                                                         |
+| React Router      | `@arcjet/react-router`                                                                                                                                                 | react-router ≥ 7                                                                                                                 |
+| Astro             | `@arcjet/astro`                                                                                                                                                        | Astro ^5.9.3 \|\| ^6 \|\| ^7                                                                                                     |
+| Nuxt              | `@arcjet/nuxt`                                                                                                                                                         | `@nuxt/kit` ≥ 4, `@nuxt/schema` ≥ 4                                                                                              |
+| Bun               | `@arcjet/bun`                                                                                                                                                          | Bun ≥ 1.3.0                                                                                                                      |
+| Deno              | `@arcjet/node` (install with `deno add npm:@arcjet/node`; run a `node:http` server – Deno's Node compat layer). `@arcjet/deno` is **deprecated** (no further updates). | Deno `stable` / `lts`                                                                                                            |
+| Hono              | `@arcjet/node` (on Node) or `@arcjet/bun` (on Bun)                                                                                                                     | runtime-dependent (see Node/Bun rows)                                                                                            |
 
 If the project is below a listed minimum, warn the user and stop – installing anyway produces confusing errors.
 
 **Some frameworks don't fit the generic patterns.** Check [Framework-specific setup](#framework-specific-setup) first:
 
 - **Astro, Nuxt, NestJS** – replace the "shared client file" pattern entirely (Astro integration / Nuxt module / NestJS DI).
-- **Bun, Deno, Hono on Node** – use the shared client file, but with a runtime quirk (`aj.handler()` wrapping for Bun/Deno; `HttpBindings` type for Hono on Node).
+- **Bun, Hono on Node** – use the shared client file, but with a runtime quirk (`aj.handler()` wrapping for Bun; `HttpBindings` type for Hono on Node).
+- **Deno** – prefer `@arcjet/node` with a `node:http` server. `@arcjet/deno` is deprecated.
 
 Everything else (Next.js, Express/Node, Fastify, SvelteKit, Remix, React Router, Hono on Bun) follows the generic patterns directly.
 
@@ -73,15 +74,15 @@ JS adapters default the Decide API timeout to 2000 ms (1.11.0) – same as Guard
 Use `withRule()` to add route-specific rules without modifying the shared instance. Clones share the parent decision cache. Sibling `arcjet()` constructors do not – prefer `withRule()` for route extras. This keeps the base protection (`shield`) everywhere while layering additional rules per endpoint.
 
 ```typescript
-import aj from "@/lib/arcjet";
+import { aj } from "@/lib/arcjet";
 import { slidingWindow } from "@arcjet/next";
 
 const protect = aj.withRule(slidingWindow({ mode: "LIVE", interval: 60, max: 100 }));
 ```
 
-### Call `protect()` in route handlers, not middleware
+### Call `protect()` once per request
 
-Call `protect()` inside each route handler, once per request. Don't call it in Express middleware (`app.use()`) or Next.js middleware – these run on every request including static assets, and you lose the ability to apply different rules to different routes.
+Route handlers are the default because they let you apply different rules per route. If you call `protect()` in middleware, scope it to the routes you intend to protect. Skip a second call in those handlers to avoid double-counting traffic.
 
 ## Framework-specific setup
 
@@ -168,12 +169,11 @@ export class AppController {
 }
 ```
 
-### Bun and Deno
+### Bun
 
-Both expose `aj.handler()` to wrap the server's fetch handler. Wrapping is for accurate client IP detection – `protect()` still needs to be called inside.
+`@arcjet/bun` exposes `aj.handler()` to wrap the server's fetch handler. Wrapping is for accurate client IP detection – `protect()` still needs to be called inside. Env comes from `import { env } from "bun"` rather than `process.env`.
 
 ```typescript
-// Bun
 import arcjet, { shield } from "@arcjet/bun";
 import { env } from "bun";
 
@@ -187,20 +187,11 @@ Bun.serve({
     return new Response("ok");
   }),
 });
-
-// Deno
-import arcjet, { shield } from "npm:@arcjet/deno";
-
-const aj = arcjet({ key: Deno.env.get("ARCJET_KEY")!, rules: [shield({ mode: "LIVE" })] });
-
-Deno.serve(aj.handler(async (request) => {
-  const decision = await aj.protect(request);
-  // ...
-  return new Response("ok");
-}));
 ```
 
-On Deno, imports use the `npm:` prefix (`npm:@arcjet/deno`, `npm:@arcjet/inspect`). On Bun, env comes from `import { env } from "bun"` rather than `process.env`.
+### Deno
+
+`@arcjet/deno` is **deprecated** and receives no further updates. On Deno, use `@arcjet/node` with a `node:http` server (Deno's Node.js compatibility layer). Do not start new Deno apps on `@arcjet/deno`.
 
 ### Hono
 
@@ -229,11 +220,11 @@ Without the `Bindings` type, `c.env.incoming` won't typecheck.
 For rule selection and rate-limiting strategy comparisons, see [Choose protections](choosing_protections.md). Key framework-specific notes:
 
 - **`shield`** – always include, and pass `mode: "LIVE"` to enforce. Omitted `mode` is `DRY_RUN`.
-- **`detectBot`** – pass exactly one of `allow` or `deny`. Neither or both throws. Empty `allow: []` blocks every detected bot, including `CURL`. Temporarily `allow: ["CURL"]` when you need curl to reach later rules (email, rate limit), then drop it. Signed agents (Web Bot Auth) – see [below](#signed-bots-web-bot-auth).
+- **`detectBot`** – pass exactly one of `allow` or `deny`. Neither or both throws. Empty `allow: []` blocks every detected bot, including `CURL`. Temporarily `allow: ["CURL"]` when you need curl to reach later rules (email, rate limit), then drop it. `CATEGORY:AI_AGENT` (1.16.0+) is the on-demand AI-agent slice of `CATEGORY:AI` — denying `CATEGORY:AI` also blocks agents; allow `CATEGORY:AI_AGENT` when crawlers should be blocked but agents should pass. Check a LIVE result with `isAiAgent` from `@arcjet/inspect`. Signed agents (Web Bot Auth) – see [below](#signed-bots-web-bot-auth).
 - **Rate limits** – use `characteristics: ["userId"]` to key by something other than IP.
 - **`validateEmail`** – for signup/login forms.
 - **`protectSignup`** – combined bot + email + rate limit, purpose-built for registration flows. One composite rule (unlike Python's tuple or Go's `[]Rule`).
-- **`sensitiveInfo`** – blocks PII in the text you pass as `sensitiveInfoValue`. Install `@arcjet/sensitive-info-rampart` and always pass `backend: rampart()` (on-device NER; text never leaves the process). Without a backend only `EMAIL`, `PHONE_NUMBER`, `IP_ADDRESS`, `CREDIT_CARD_NUMBER` are detectable, and listing any other type throws. `rampartEntities` lists every type Rampart detects. Custom patterns: `rampart({ recognizers: [...defaultRecognizers, myRecognizer] })` – a recognizer returns `{ start, end, type }` spans (UTF-16 offsets); `[]` means model only. PHI types (medical record number and so on) are detected only server-side, in a remote Guard policy – not by `sensitiveInfo`.
+- **`sensitiveInfo`** – blocks PII in the text you pass as `sensitiveInfoValue`. Install `@arcjet/sensitive-info-rampart` and always pass `backend: rampart()` (on-device NER; text never leaves the process). The built-in detector covers `EMAIL`, `PHONE_NUMBER`, `IP_ADDRESS`, and `CREDIT_CARD_NUMBER`. Use Rampart for its wider entity catalog or supply `detect` for custom patterns. `rampartEntities` lists every type Rampart detects. Custom patterns: `rampart({ recognizers: [...defaultRecognizers, myRecognizer] })` – a recognizer returns `{ start, end, type }` spans (UTF-16 offsets); An empty recognizer list disables optional recognizers. Native card detection still runs in 1.17.0+. The old `creditCardRecognizer` is deprecated and has been removed from `defaultRecognizers`. PHI types (medical record number and so on) are detected only server-side, in a remote Guard policy – not by `sensitiveInfo`.
   - Next.js: add `"@arcjet/sensitive-info-rampart"`, `"@huggingface/transformers"`, `"onnxruntime-node"` to `serverExternalPackages` and keep the route on `runtime = "nodejs"`. Not Edge.
   - **Length limit:** Rampart denies input over `rampart({ maxInputChars })` (default 100,000 UTF-16 code units) **without scanning any of it** – it never scans a prefix and lets the rest through. The denial has an ERROR reason: `decision.isDenied()` and `decision.reason.isError()` are true, `isSensitiveInfo()` is false, so an arm that checks only the sensitive-info reason lets it through – keep the catch-all deny. Optionally answer 413. `DRY_RUN` logs a warning and doesn't deny. The limit must be a positive integer; there is no unlimited setting. For longer text or PHI, use the server-side detector (`SERVER` input, ~100 KB per value). Don't add your own length pre-check. A custom backend declares its own limit with a `maxInputChars` property.
 - **`detectPromptInjection`** – for AI endpoints receiving user prompts. The only option is `mode`; do not pass `threshold`. Text over 128 KiB is denied in LIVE (error in DRY_RUN). A missing or empty `detectPromptInjectionMessage` returns an ERROR result, which fails open – so a forgotten message silently allows.
@@ -254,23 +245,23 @@ From `@arcjet/*` **1.15.0**. No new options: put signers in the existing `allow`
 
 The request object to pass differs by framework:
 
-| Framework                           | What to pass to `protect()`                                           |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| Express / Node.js                   | `req` (IncomingMessage)                                               |
-| Next.js App Router                  | `req` (Request)                                                       |
-| Next.js Server Components / actions | `await request()` from `@arcjet/next`                                 |
-| Fastify                             | `request` (Fastify request, not raw Node)                             |
-| NestJS                              | `req` (`@Req() req: Request`)                                         |
-| SvelteKit                           | `event`                                                               |
-| Remix / React Router                | `args` (the loader/action args)                                       |
-| Nuxt                                | `event` (H3 event)                                                    |
-| Astro                               | `request` (the Web `Request`)                                         |
-| Hono on Node.js                     | `c.env.incoming` (requires `Hono<{ Bindings: HttpBindings }>`)        |
-| Hono on Bun                         | `c.req.raw`                                                           |
-| Bun                                 | `request` (Web `Request`), wrap `fetch` with `aj.handler()`           |
-| Deno                                | `request` (Web `Request`), wrap `Deno.serve` body with `aj.handler()` |
+| Framework                           | What to pass to `protect()`                                    |
+| ----------------------------------- | -------------------------------------------------------------- |
+| Express / Node.js                   | `req` (IncomingMessage)                                        |
+| Next.js App Router                  | `req` (Request)                                                |
+| Next.js Server Components / actions | `await request()` from `@arcjet/next`                          |
+| Fastify                             | `request` (Fastify request, not raw Node)                      |
+| NestJS                              | `req` (`@Req() req: Request`)                                  |
+| SvelteKit                           | `event`                                                        |
+| Remix / React Router                | `args` (the loader/action args)                                |
+| Nuxt                                | `event` (H3 event)                                             |
+| Astro                               | `request` (the Web `Request`)                                  |
+| Hono on Node.js                     | `c.env.incoming` (requires `Hono<{ Bindings: HttpBindings }>`) |
+| Hono on Bun                         | `c.req.raw`                                                    |
+| Bun                                 | `request` (Web `Request`), wrap `fetch` with `aj.handler()`    |
+| Deno (via `@arcjet/node`)           | `req` (`IncomingMessage` from `node:http`)                     |
 
-`aj.handler()` on Bun and Deno wraps the user's fetch handler so Arcjet has access to the underlying socket / connection info for accurate IP detection – Bun and Deno don't expose that on the `Request` object alone. The wrapping is for IP detection only; you still need to call `aj.protect(request)` yourself inside the handler.
+`aj.handler()` on Bun wraps the user's fetch handler so Arcjet has access to the underlying socket / connection info for accurate IP detection – Bun doesn't expose that on the `Request` object alone. The wrapping is for IP detection only; you still need to call `aj.protect(request)` yourself inside the handler.
 
 ## Decision handling
 
@@ -282,7 +273,7 @@ Order the checks like this:
    - `decision.reason.isSensitiveInfo()` → 400 ("remove it and try again"; never echo the matched text)
    - `decision.reason.isPromptInjection()` → 400 or 403 (`injectionDetected` is the verdict; there is no `score`)
 2. **Catch-all `if (decision.isDenied())` → 403.** Required. Remote rules and other denials only land here; code that checks just `reason.isBot()` / `isShield()` lets them through. Don't add a separate `isShield()` arm that also returns 403.
-3. **`decision.isErrored()`** – the SDK failed open. On routes that send text to a model or screen PII (prompt injection, sensitive info), deny with 503 unless the app can accept unchecked text. Elsewhere (Shield, bot, rate limit) log it and allow.
+3. **`decision.isErrored()`** – a check could not complete. In JavaScript, `isAllowed()` can also be true on an error decision, so check `isErrored()` explicitly. On routes that send text to a model or screen PII (prompt injection, sensitive info), deny with 503 unless the app can accept unchecked text. Elsewhere (Shield, bot, rate limit) log it and allow.
 
 ```typescript
 if (decision.isDenied()) {
@@ -298,6 +289,10 @@ if (decision.isErrored()) {
 ```
 
 Since 1.15.0, `protect()` returns an ERROR decision (fails open) instead of throwing when `key` is missing or empty, or when `characteristics` is not an array of strings. Check `isErrored()` in development so a missing `ARCJET_KEY` is visible.
+
+In 1.17.0, a live sensitive-info scan that cannot complete can turn an otherwise allowed request into an error decision. If text must stay on-device until it passes screening, run the local sensitive-info check separately before submitting that text to a remote scanner. A known live denial still blocks; a partial scan can deny when it finds prohibited data. A dry-run scan error appears in the rule results without changing the overall conclusion.
+
+Starting in 1.17.0, sensitive-info configuration rejects unknown names unless you provide a custom detector or backend. Names that resemble built-in entities are rejected even with custom detection. Use the exact built-in names. The built-in email detector requires a domain with a dot or a bracketed address literal. Match addresses like `user@localhost` with custom detection if the app accepts them.
 
 ### Correlation IDs
 
@@ -359,14 +354,16 @@ Available from **`@arcjet/*` 1.6.0**: SDK transports honor standard `HTTP_PROXY`
 
 ## Deprecations
 
-As of `@arcjet/*` 1.6.0, the request-based SDK still carries a couple of deprecated bits. Don't use them in new code; migrate existing uses when convenient.
+Use the current packages and rule names for new integrations.
 
 - **`experimental_detectPromptInjection`** – the legacy `experimental_` alias is deprecated. Import `detectPromptInjection` directly from `@arcjet/node` / `@arcjet/next` or the adapter in use.
 - **`ArcjetEdgeRuleReason`** – unused; ignore it in reason-handling switches.
+- **`@arcjet/deno`** – deprecated; on Deno use `@arcjet/node` with a `node:http` server. No how-to for the old package.
+- **`@arcjet/redact`** / **`@arcjet/redact-wasm`** – deprecated and no longer maintained. Do not add them to new projects; no how-to here.
 
 In `@arcjet/*` **1.11.0**, `detectPromptInjection({ threshold })` and `PromptInjectionReason.score` are **removed**, not deprecated. Only `mode` remains. Do not pass `threshold` in new code, and drop it from existing configs when you see it – especially Astro, where leftover `threshold` throws (see [Astro](#astro)). Don't read `score`; branch on `decision.reason.isPromptInjection()` / `injectionDetected`.
 
-> _Deprecations last verified against the `@arcjet/*` v1.15.0 release on **November 11, 2026**. Before relying on these items, grep the installed package for `@deprecated` markers – see [`protocol/index.ts`](https://github.com/arcjet/arcjet-js/blob/main/protocol/index.ts) and [`arcjet/index.ts`](https://github.com/arcjet/arcjet-js/blob/main/arcjet/index.ts)._
+> _See the [1.17.0 release](https://github.com/arcjet/arcjet-js/releases/tag/v1.17.0) for the Deno and redact deprecations._
 
 ## Key patterns
 
