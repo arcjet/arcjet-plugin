@@ -9,6 +9,10 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Claude Code marketplace catalog at `.claude-plugin/marketplace.json`, so
+  `claude plugin marketplace add arcjet/arcjet-plugin` and
+  `claude plugin marketplace update` work. It lists `plugins/arcjet/`, the same
+  plugin the Cursor and Codex catalogs list.
 - Cursor and ChatGPT/Codex marketplace catalogs so this repo can be added as a
   marketplace (`agent plugin marketplace add https://github.com/arcjet/arcjet-plugin`
   and `codex plugin marketplace add arcjet/arcjet-plugin`). Catalogs live at
