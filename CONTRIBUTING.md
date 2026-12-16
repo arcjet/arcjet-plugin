@@ -9,7 +9,7 @@ This repo ships one plugin for several hosts. Each host has its own manifest loc
 | Host                                | Manifest                     | Catalog                                              | Docs                                                                       |
 | ----------------------------------- | ---------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------- |
 | `npx plugins add` / Open Plugin CLI | `.plugin/plugin.json`        | none required (CLI also accepts a marketplace index) | [plugins npm](https://www.npmjs.com/package/plugins)                       |
-| Claude Code                         | `.claude-plugin/plugin.json` | not shipped here                                     | [Claude Code plugins](https://docs.claude.com/en/docs/claude-code/plugins) |
+| Claude Code                         | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`                    | [Claude Code plugins](https://docs.claude.com/en/docs/claude-code/plugins) |
 | Cursor                              | `.cursor-plugin/plugin.json` | `.cursor-plugin/marketplace.json`                    | [Cursor plugins](https://cursor.com/docs/reference/plugins)                |
 | ChatGPT / Codex                     | `.codex-plugin/plugin.json`  | `.agents/plugins/marketplace.json`                   | [Package your plugin](https://developers.openai.com/plugins/build/plugins) |
 
@@ -30,10 +30,11 @@ Canonical skills live in [arcjet/skills](https://github.com/arcjet/skills) and a
 
 ## Marketplace layout
 
-Cursor and ChatGPT/Codex add **marketplaces** (a git repo that catalogs plugins), not a lone plugin URL.
+Claude Code, Cursor and ChatGPT/Codex add **marketplaces** (a git repo that catalogs plugins), not a lone plugin URL.
 
 | Host            | Catalog                            | Plugin directory                                                                                                                                                                                                           |
 | --------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code     | `.claude-plugin/marketplace.json`  | `./plugins/arcjet` — `source` must start with `./` and stay inside the marketplace root                                                                                                                                    |
 | Cursor          | `.cursor-plugin/marketplace.json`  | `plugins/arcjet/` — `metadata.pluginRoot` is `plugins`, `source` is the bare name `arcjet` (documented [pluginRoot](https://cursor.com/docs/reference/plugins) prefix; Cursor 2.6 rejects `source: "."` and `./` prefixes) |
 | ChatGPT / Codex | `.agents/plugins/marketplace.json` | `./plugins/arcjet` — `source.path` must start with `./` and stay inside the marketplace root                                                                                                                               |
 
@@ -59,7 +60,7 @@ mcp.json -> plugins/arcjet/mcp.json
 
 Do not point `plugins/arcjet/skills` back at `../../skills`. That escapes the plugin root.
 
-`npx plugins add` discovers a marketplace index before a root plugin. If it picks up `.cursor-plugin/marketplace.json`, it installs `plugins/arcjet/`, which is why that directory also has `.plugin/plugin.json` and `.claude-plugin/plugin.json`.
+`npx plugins add` discovers a marketplace index before a root plugin. Every catalog here lists `plugins/arcjet/`, so whichever one it picks up, it installs that directory. That is why `plugins/arcjet/` also has `.plugin/plugin.json` and `.claude-plugin/plugin.json`.
 
 This is marketplace registration for agent apps only. Do not publish to cursor.com/marketplace or add a ChatGPT App (`.app.json` / Apps Directory).
 
@@ -68,6 +69,7 @@ This is marketplace registration for agent apps only. Do not publish to cursor.c
 ```
 .plugin/plugin.json                 # Open Plugin CLI / npx plugins add
 .claude-plugin/plugin.json          # Claude Code
+.claude-plugin/marketplace.json     # Claude Code marketplace catalog
 .cursor-plugin/plugin.json          # Cursor (local load)
 .cursor-plugin/marketplace.json     # Cursor marketplace catalog
 .agents/plugins/marketplace.json    # ChatGPT / Codex marketplace catalog

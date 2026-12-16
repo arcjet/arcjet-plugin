@@ -220,6 +220,7 @@ ROOT_PLUGIN_JSON=".plugin/plugin.json"
 CURSOR_PLUGIN_JSON=".cursor-plugin/plugin.json"
 CURSOR_MARKETPLACE=".cursor-plugin/marketplace.json"
 CODEX_MARKETPLACE=".agents/plugins/marketplace.json"
+CLAUDE_MARKETPLACE=".claude-plugin/marketplace.json"
 NESTED_PLUGIN_DIR="plugins/arcjet"
 NESTED_CURSOR_PLUGIN="$NESTED_PLUGIN_DIR/.cursor-plugin/plugin.json"
 NESTED_CODEX_PLUGIN="$NESTED_PLUGIN_DIR/.codex-plugin/plugin.json"
@@ -419,6 +420,60 @@ else
       }
     }
   " "$CODEX_MARKETPLACE" && ok "$CODEX_MARKETPLACE" || error "$CODEX_MARKETPLACE — invalid marketplace catalog"
+fi
+
+if [ ! -f "$CLAUDE_MARKETPLACE" ]; then
+  error "$CLAUDE_MARKETPLACE not found"
+else
+  node -e "
+    const fs = require('fs');
+    const path = require('path');
+    const file = process.argv[1];
+    const marketplace = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const fail = (msg) => { console.error(msg); process.exit(1); };
+    const kebab = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+
+    if (typeof marketplace.name !== 'string' || !kebab.test(marketplace.name)) {
+      fail(file + ' — name must be lowercase kebab-case');
+    }
+    if (!marketplace.owner || typeof marketplace.owner.name !== 'string' || !marketplace.owner.name) {
+      fail(file + ' — owner.name is required');
+    }
+    if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
+      fail(file + ' — plugins must be a non-empty array');
+    }
+
+    const seen = new Set();
+    for (const [index, entry] of marketplace.plugins.entries()) {
+      const label = file + ' plugins[' + index + ']';
+      if (!entry || typeof entry !== 'object') fail(label + ' must be an object');
+      if (typeof entry.name !== 'string' || !kebab.test(entry.name)) {
+        fail(label + '.name must be lowercase kebab-case');
+      }
+      if (seen.has(entry.name)) fail(label + ' — duplicate plugin name: ' + entry.name);
+      seen.add(entry.name);
+
+      if (typeof entry.source !== 'string' || !entry.source.startsWith('./')) {
+        fail(label + '.source must be a path relative to the marketplace root that starts with ./ (got: ' + JSON.stringify(entry.source) + ')');
+      }
+      if (entry.source.includes('..')) {
+        fail(label + '.source must stay inside the marketplace root: ' + entry.source);
+      }
+
+      const resolved = path.normalize(entry.source);
+      if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+        fail(label + '.source does not resolve to a directory: ' + entry.source);
+      }
+      const manifestPath = path.join(resolved, '.claude-plugin', 'plugin.json');
+      if (!fs.existsSync(manifestPath)) {
+        fail(label + ' — missing ' + manifestPath);
+      }
+      const plugin = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (plugin.name !== entry.name) {
+        fail(label + ' — marketplace name \"' + entry.name + '\" does not match ' + manifestPath + ' name \"' + plugin.name + '\"');
+      }
+    }
+  " "$CLAUDE_MARKETPLACE" && ok "$CLAUDE_MARKETPLACE" || error "$CLAUDE_MARKETPLACE — invalid marketplace catalog"
 fi
 
 # Catalogued plugin must be self-contained. Hosts resolve components inside

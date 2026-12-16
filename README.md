@@ -12,7 +12,16 @@ The [Arcjet plugin](https://github.com/arcjet/arcjet-plugin) turns any supported
 
 ## Installation
 
-Cursor and ChatGPT/Codex add **marketplaces** (a git repo that catalogs plugins), not a lone plugin URL. Use the marketplace commands below for those hosts. Other agents can still install the plugin from the repo root.
+Claude Code, Cursor and ChatGPT/Codex add **marketplaces** (a git repo that catalogs plugins), not a lone plugin URL. Use the marketplace commands below for those hosts. Other agents can still install the plugin from the repo root.
+
+### Claude Code
+
+```bash
+claude plugin marketplace add arcjet/arcjet-plugin
+claude plugin install arcjet@arcjet
+```
+
+Or, inside Claude Code, run `/plugin marketplace add arcjet/arcjet-plugin`, then `/plugin install arcjet@arcjet`.
 
 ### Cursor
 

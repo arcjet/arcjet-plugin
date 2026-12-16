@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "arcjet",
+  "owner": {
+    "name": "Arcjet",
+    "email": "support@arcjet.com"
+  },
+  "metadata": {
+    "description": "Arcjet plugin for AI coding agents"
+  },
+  "plugins": [
+    {
+      "name": "arcjet",
+      "source": "./plugins/arcjet",
+      "description": "Arcjet is the runtime security platform that ships in your AI code. Detect prompt injection, authorize agent tool calls, redact sensitive data, and block bots and abuse. Real-time security building blocks you call inside your app, before an action happens.",
+      "category": "security"
+    }
+  ]
+}
