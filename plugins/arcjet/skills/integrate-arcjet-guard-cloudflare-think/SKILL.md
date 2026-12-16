@@ -49,11 +49,9 @@ Two surfaces, one decision rule:
 
 Docs: https://docs.arcjet.com/guards/cloudflare-think/
 Do not invent a second slug and do not overwrite any other
-`/guards/...` page. Example (the `main` tree 404s; no example PR
-is open, so cite this branch until
-`examples/cloudflare-think-agent` exists on `main`):
-[`examples/cloudflare-think-agent`](https://github.com/arcjet/examples/tree/david/cursor/cloudflare-think-agent-f8cc/examples/cloudflare-think-agent)
-(no verify fixture). Do not invent a second example name.
+`/guards/...` page. Example:
+[`examples/cloudflare-think-agent`](https://github.com/arcjet/examples/tree/main/examples/cloudflare-think-agent).
+Do not invent a second example name.
 
 ## The gate is `beforeToolCall` block / substitute
 
@@ -66,7 +64,7 @@ tool) and do not throw. Default DENY is **substitute** with
 `onDeny: "block"` uses `{ action: "block", reason }` instead and
 drops the structured fields. `onDeny: "block"` applies to **real
 DENY only**; unavailable still fail-closes with **substitute**.
-Core `guard()` still fails open (`hasFailedOpen()`).
+On `@arcjet/guard` 1.17.0+, the core client returns `DENY` with reason `ERROR` for incomplete required live checks.
 
 Client tools (no server `execute`) never enter this hook. Workspace
 tools that Think auto-merges do, if they have `execute`.
@@ -85,10 +83,7 @@ OpenAI Agents `needsApproval`, Genkit `interrupt()`, and Google ADK
 There is no `guardInbound`. `beforeTurn` / `beforeStep` tune the
 model call; they are not this policy gate. Call `arcjet.guard()` in
 the application (or at the start of `beforeTurn` **and act on the
-decision**) before the turn starts. Core `guard()` fails open:
-`ALLOW` is not proof the rules ran. Gate on
-`decision.hasFailedOpen()` if this call site must fail closed;
-`guardHooks` already defaults to that.
+decision**) before the turn starts. Proceed only on `ALLOW`. With earlier SDK versions, also reject `decision.hasFailedOpen()`.
 
 ## `actor` / `inputs` — required by the policy, or it does not apply
 
@@ -272,18 +267,14 @@ const decision = await arcjet.guard({
   rules: [inbound(userText)],
   ...cloudflareThinkContext({ context: { sessionId: this.conversationId } }),
 });
-if (decision.conclusion === "DENY") {
+if (decision.conclusion !== "ALLOW" || decision.hasFailedOpen()) {
   throw new Error("message blocked");
-}
-if (decision.hasFailedOpen()) {
-  throw new Error("inbound guard unavailable");
 }
 
 // Then chat() / submitMessages() / the WebSocket turn.
 ```
 
-There is no `guardInbound`. `guard()` fails open — always check
-`hasFailedOpen()`.
+Run this check before starting the turn. When the turn requires a published policy, also require `decision.policyEvaluation?.status === "APPLIED"`.
 
 ## Step 4: Correlation
 
@@ -302,8 +293,7 @@ the call is uncorrelated rather than joined to a generated id.
 ## Verify the integration
 
 1. `npm run typecheck` (or the project's type-check) passes.
-2. Exercise inbound PI (before the turn, including
-   `hasFailedOpen()`), a substitute-deny (model sees
+2. Exercise inbound PI (before the turn, including an unavailable scan), a substitute-deny (model sees
    `ArcjetDenialResult`), a block-deny (reason string; real DENY
    only), unavailable + `onDeny: "block"` still substitute, void
    execute, no-throw, never-mint, a missing required input
@@ -319,7 +309,7 @@ the call is uncorrelated rather than joined to a generated id.
    run it.
 
 Worked example:
-[`examples/cloudflare-think-agent`](https://github.com/arcjet/examples/tree/david/cursor/cloudflare-think-agent-f8cc/examples/cloudflare-think-agent)
-(no verify fixture; `main` does not have this tree yet). Do not
+[`examples/cloudflare-think-agent`](https://github.com/arcjet/examples/tree/main/examples/cloudflare-think-agent)
+(no verify fixture). Do not
 invent a second example name. Do not add an example in this skills
 repo.

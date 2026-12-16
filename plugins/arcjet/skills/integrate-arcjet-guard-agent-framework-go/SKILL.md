@@ -2,7 +2,7 @@
 name: integrate-arcjet-guard-agent-framework-go
 description: Integrate Arcjet Guard into Microsoft Agent Framework for Go (github.com/microsoft/agent-framework-go). Wrap a functool or MCP tool with GuardTool, guard every tool an agent can see and screen inbound text with GuardMiddleware, or guard any Go function with arcjet.GuardAction. Use when asked to add Arcjet to a Go agent built on Microsoft Agent Framework, rate limit its tools, block prompt injection, or fail closed on tool calls. This is the Go framework, not the .NET or Python Microsoft Agent Framework.
 license: Apache-2.0
-compatibility: Requires Go >= 1.26 (agentframework module requirement) and github.com/arcjet/arcjet-go/agentframework v0.1.0 or later, which requires github.com/arcjet/arcjet-go v1.0.0 (Go 1.25+) or later and github.com/microsoft/agent-framework-go v0.1.0 or later.
+compatibility: Requires Go >= 1.26 (agentframework module requirement) and github.com/arcjet/arcjet-go/agentframework v0.1.0 or later, which requires github.com/arcjet/arcjet-go v1.0.0 or later (v1.4.0 needs Go 1.26+) and github.com/microsoft/agent-framework-go v0.1.0 or later.
 metadata:
   author: arcjet
   type: core
@@ -54,8 +54,7 @@ when policy cannot be evaluated. That is a different outcome from a policy
 
 An inbound denial ends the run with its message. Set
 `OnGuardError: arcjet.OnGuardErrorAllow` only where availability matters more
-than enforcement, such as a read-only lookup; it changes the unavailable path
-alone, and a `DENY` always blocks.
+than enforcement, such as a read-only lookup. The current Go Guard client returns `DENY` with reason `ERROR` for incomplete required live checks. The wrapper can still override eligible availability failures. Service denials and completed live-rule denials still block.
 
 ## Human approval is not policy
 
@@ -130,7 +129,7 @@ go get github.com/arcjet/arcjet-go/agentframework@latest
 ```
 
 The agentframework module requires Go 1.26; the root
-`github.com/arcjet/arcjet-go` module remains Go 1.25+. If the project is on
+`github.com/arcjet/arcjet-go` module requires Go 1.26+ from v1.4.0. If the project is on
 an older Go than 1.26, tell the user and stop. Create one
 `arcjet.NewGuardClient` at package scope; it reads `ARCJET_KEY` when `Key`
 is empty.
