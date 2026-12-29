@@ -20,5 +20,6 @@ globs:
 - Handle `decision.isErrored()` / `decision.is_error()` — Arcjet fails open. Log and allow for Shield, bots, and rate limits; return 503 on routes that send text to a model or screen PII.
 - In JS, omitting `mode` means `DRY_RUN`; in Python, omitting it raises `TypeError`.
 - Start new rules in `"DRY_RUN"` mode. Verify via dashboard or MCP `list-requests`, then switch to `"LIVE"`.
+- Set `ARCJET_KEY` to an actor (site) key, which starts with `ajkey_`, not a project key (`aj_prj_key_`).
 - Never hardcode `ARCJET_KEY`. Use environment variables (`.env.local` for Next.js, `.env` for others).
 - Ref: https://docs.arcjet.com/llms.txt
