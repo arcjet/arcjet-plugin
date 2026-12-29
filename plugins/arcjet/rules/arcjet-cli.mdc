@@ -17,6 +17,9 @@ for the read-side analysis hot path — `list-teams`, `list-sites`,
 `update-rule`, `delete-rule`, `promote-rule`). MCP returns structured data and
 renders confirmation prompts in the host UI.
 
+To get an SDK key, prefer the CLI (`arcjet sites get-key`), which can write it to
+an env file without showing it in the conversation. MCP `get-site-key` also works.
+
 Reach for the Arcjet CLI in these specific cases:
 
 - **Live request streaming** — `arcjet watch --site-id <id>` polls the Arcjet

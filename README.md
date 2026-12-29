@@ -86,14 +86,14 @@ The previous skill names are kept as deprecation aliases. Invoking them points t
 
 Rules provide passive guidance that activates when you work in matching files:
 
-| Rule         | Activates on                                         | Guidance                                                                         |
-| ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| SDK patterns | `**/lib/arcjet*`, `**/arcjet*`                       | Single instance, `protect()` in handlers, `withRule()`, decision handling        |
-| Next.js      | `app/**/route.ts`, `app/**/page.tsx`, `pages/api/**` | Correct imports, route handlers vs pages vs server components, scoped middleware |
-| Express/Node | `**/server.ts`, `**/routes/**`                       | Correct adapter packages, scoped middleware, proxy config                        |
-| Python       | `**/*.py`, `pyproject.toml`                          | Snake_case API, enum values, async vs sync clients                               |
-| AI apps      | `**/chat/**`, `**/api/chat*`, `**/api/completion*`   | Layered protection, token budgets, PII blocking, prompt injection                |
-| CLI          | `**/lib/arcjet*`, `**/arcjet*`, `**/.env*`           | When to use the CLI vs MCP, `npx -y @arcjet/cli@latest` invocation, agent flags  |
+| Rule         | Activates on                                                                 | Guidance                                                                         |
+| ------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| SDK patterns | `**/lib/arcjet*`, `**/arcjet*`                                               | Single instance, `protect()` in handlers, `withRule()`, decision handling        |
+| Next.js      | `app/**`, `pages/**`, `middleware.ts`, `proxy.ts`, and the same under `src/` | Correct imports, route handlers vs pages vs server components, scoped middleware |
+| Express/Node | `**/server.ts`, `**/routes/**`                                               | Correct adapter packages, scoped middleware, proxy config                        |
+| Python       | `**/*.py`, `pyproject.toml`                                                  | Snake_case API, enum values, async vs sync clients                               |
+| AI apps      | `**/chat/**`, `**/api/chat*`, `**/api/completion*`                           | Layered protection, token budgets, PII blocking, prompt injection                |
+| CLI          | `**/lib/arcjet*`, `**/arcjet*`, `**/.env*`                                   | When to use the CLI vs MCP, `npx -y @arcjet/cli@latest` invocation, agent flags  |
 
 ### MCP Tools
 
