@@ -1,5 +1,5 @@
 ---
-description: Arcjet patterns for Next.js — correct imports, route handlers, pages, server components, no middleware.
+description: Arcjet patterns for Next.js — correct imports, route handlers, pages, server components, scoped middleware only.
 alwaysApply: false
 globs:
   - "next.config.*"
@@ -8,6 +8,12 @@ globs:
   - "pages/api/**"
   - "pages/**/*.{ts,tsx,js,jsx}"
   - "middleware.{ts,js}"
+  - "proxy.{ts,js}"
+  - "src/app/**/route.{ts,js}"
+  - "src/app/**/page.{ts,tsx,js,jsx}"
+  - "src/pages/**/*.{ts,tsx,js,jsx}"
+  - "src/middleware.{ts,js}"
+  - "src/proxy.{ts,js}"
   - "lib/arcjet*"
   - "src/lib/arcjet*"
 ---
@@ -19,8 +25,8 @@ globs:
 - **Route handlers**: protect inside `route.ts` handlers (`GET`, `POST`, etc.) — request is a function parameter.
 - **Pages & server components**: use `import { request } from "@arcjet/next"` then `const req = await request()` to get the request object. Throw on denial (caught by error boundary). Works in any non-client component.
 - **Client components cannot be protected** — they run client-side with no request object.
-- Do NOT use Arcjet in `middleware.ts` — it runs on every request including static assets and lacks route context.
+- Call `protect()` in the route handler by default. If the app must use `middleware.ts` (`proxy.ts` on Next.js 16), use `createMiddleware(aj)` with a `config.matcher` limited to protected routes, exclude static assets and health checks, and don't call `protect()` again in those handlers.
 - For server actions, use the same `request()` helper from `@arcjet/next`.
-- Sensitive info detection is only supported in route handlers, not in server actions or pages.
-- Set `ARCJET_KEY` in `.env.local` and `ARCJET_ENV=development` for local dev.
+- In server actions and pages, pass text to scan as `sensitiveInfoValue`; there is no body to read automatically.
+- Set `ARCJET_KEY` in `.env.local` and `ARCJET_ENV=development` for local dev only. Never set `ARCJET_ENV=development` in production.
 - Ref: https://docs.arcjet.com/llms.txt

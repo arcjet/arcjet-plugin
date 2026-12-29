@@ -24,6 +24,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Corrected rules, the security-analyst agent, and README against the released SDKs, CLI, and MCP server:
+  scoped middleware is allowed, `@arcjet/deno` is gone, `SensitiveInfoEntityType` is the Python enum, and the
+  Homebrew and release links work.
+- Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
+  `67e0e0c` (2026-12-29, [arcjet/skills#80](https://github.com/arcjet/skills/pull/80)), which covers skills#79–#80.
+  Files were copied at that SHA, then `dprint` was applied. Says SDKs need an actor key, not a project key. Corrects the outage advice, CLI `rules update` guidance, and several examples, and adds SDK
+  gotchas. Deprecated alias skill directories are unchanged; `evals/` is not vendored.
 - Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
   `c368ac3` (2026-12-29, [arcjet/skills#77](https://github.com/arcjet/skills/pull/77)), which covers skills#75–#78.
   Files were copied at that SHA, then `dprint` was applied. Guard examples proceed only on `ALLOW`, because an

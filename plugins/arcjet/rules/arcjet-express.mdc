@@ -1,5 +1,5 @@
 ---
-description: Arcjet patterns for Express, Node.js, Fastify, Hono, NestJS, Bun, and Deno — correct adapters, no middleware, proxy config.
+description: Arcjet patterns for Express, Node.js, Fastify, Hono, NestJS, Bun, and Deno — correct adapters, scoped middleware only, proxy config.
 alwaysApply: false
 globs:
   - "**/server.{ts,js,mjs}"
@@ -14,16 +14,17 @@ globs:
 ## Arcjet + Node.js Frameworks
 
 - Use the correct adapter package:
-  - Express / Node.js / Hono: `@arcjet/node`
+  - Express / Node.js / Hono on Node.js: `@arcjet/node`
   - Fastify: `@arcjet/fastify`
   - NestJS: `@arcjet/nest`
   - SvelteKit: `@arcjet/sveltekit`
   - Remix: `@arcjet/remix`
   - React Router: `@arcjet/react-router`
   - Astro: `@arcjet/astro`
-  - Bun: `@arcjet/bun`
-  - Deno: `npm:@arcjet/deno`
-- Do NOT use as Express middleware (`app.use()`). Call `protect()` inside individual route handlers.
-- Pass the framework's request object directly: `aj.protect(req)`.
+  - Nuxt: `@arcjet/nuxt`
+  - Bun / Hono on Bun: `@arcjet/bun`
+  - Deno: `npm:@arcjet/node` with a `node:http` server (`@arcjet/deno` was removed after 1.17.0)
+- Call `protect()` in route handlers by default. If you use middleware, scope it to protected routes and call `protect()` once per request.
+- Pass what the adapter expects: the request for Express, Node.js, Fastify, NestJS, and Astro; `c.env.incoming` for Hono on Node.js; `c.req.raw` for Hono on Bun; `event` for SvelteKit and Nuxt; the loader/action `args` for Remix and React Router. On Bun, wrap the server's fetch handler with `aj.handler()`.
 - For apps behind proxies/load balancers: set `proxies: ["<lb-ip>"]` on the Arcjet client options.
 - Ref: https://docs.arcjet.com/llms.txt

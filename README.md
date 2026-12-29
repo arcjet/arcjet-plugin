@@ -55,9 +55,9 @@ You can also point your agent at the [agent get started documentation](https://d
 The plugin invokes the Arcjet CLI for authentication, site management, and live request streaming. Install it via any of:
 
 1. `npx -y @arcjet/cli@latest <command>` — no install required, works on macOS, Linux, and Windows
-2. `brew install arcjet` — Homebrew tap
+2. `brew install arcjet/tap/arcjet` — Homebrew tap
 3. `curl -sSfL https://arcjet.com/cli/install.sh | bash` — install script
-4. [GitHub Releases archive](https://github.com/arcjet/arcjet-cli/releases) — for internal redistribution and air-gapped environments
+4. [GitHub Releases archive](https://github.com/arcjet/cli/releases) — for internal redistribution and air-gapped environments
 
 ## How It Works
 
@@ -73,7 +73,7 @@ The plugin's skills are sourced from [arcjet/skills](https://github.com/arcjet/s
 
 #### Deprecated aliases
 
-The previous skill names are kept as deprecation aliases. Invoking them tells the user the new name and then proceeds with the canonical workflow — existing prompts, prompts in saved transcripts, and project-local references continue to work.
+The previous skill names are kept as deprecation aliases. Invoking them points to the `arcjet` skill — existing prompts, prompts in saved transcripts, and project-local references continue to work.
 
 | Deprecated alias                 | Replacement |
 | -------------------------------- | ----------- |
@@ -86,14 +86,14 @@ The previous skill names are kept as deprecation aliases. Invoking them tells th
 
 Rules provide passive guidance that activates when you work in matching files:
 
-| Rule         | Activates on                                         | Guidance                                                                        |
-| ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| SDK patterns | `**/lib/arcjet*`, `**/arcjet*`                       | Single instance, `protect()` in handlers, `withRule()`, decision handling       |
-| Next.js      | `app/**/route.ts`, `app/**/page.tsx`, `pages/api/**` | Correct imports, route handlers vs pages vs server components, no middleware    |
-| Express/Node | `**/server.ts`, `**/routes/**`                       | Correct adapter packages, no `app.use()` middleware, proxy config               |
-| Python       | `**/*.py`, `pyproject.toml`                          | Snake_case API, enum values, async vs sync clients                              |
-| AI apps      | `**/chat/**`, `**/api/chat*`, `**/api/completion*`   | Layered protection, token budgets, PII blocking, prompt injection               |
-| CLI          | `**/lib/arcjet*`, `**/arcjet*`, `**/.env*`           | When to use the CLI vs MCP, `npx -y @arcjet/cli@latest` invocation, agent flags |
+| Rule         | Activates on                                                                 | Guidance                                                                         |
+| ------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| SDK patterns | `**/lib/arcjet*`, `**/arcjet*`                                               | Single instance, `protect()` in handlers, `withRule()`, decision handling        |
+| Next.js      | `app/**`, `pages/**`, `middleware.ts`, `proxy.ts`, and the same under `src/` | Correct imports, route handlers vs pages vs server components, scoped middleware |
+| Express/Node | `**/server.ts`, `**/routes/**`                                               | Correct adapter packages, scoped middleware, proxy config                        |
+| Python       | `**/*.py`, `pyproject.toml`                                                  | Snake_case API, enum values, async vs sync clients                               |
+| AI apps      | `**/chat/**`, `**/api/chat*`, `**/api/completion*`                           | Layered protection, token budgets, PII blocking, prompt injection                |
+| CLI          | `**/lib/arcjet*`, `**/arcjet*`, `**/.env*`                                   | When to use the CLI vs MCP, `npx -y @arcjet/cli@latest` invocation, agent flags  |
 
 ### MCP Tools
 

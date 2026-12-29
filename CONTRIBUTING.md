@@ -26,7 +26,7 @@ Key structural requirements:
 - **MCP** — one server at `https://api.arcjet.com/mcp`. Cursor reads `mcp.json`; Claude / Codex / Open Plugin CLI read `.mcp.json`. The wrapped key is `mcpServers` (Codex's loader; the published Codex docs example that uses `mcp_servers` is wrong)
 - **Assets** in `assets/` (logo, etc.)
 
-Canonical skills live in [arcjet/skills](https://github.com/arcjet/skills) and are vendored under `skills/arcjet/` (via the inbound root symlink). Do not rewrite that tree. Deprecated alias skill directories stay as-is.
+Canonical skills live in [arcjet/skills](https://github.com/arcjet/skills) and are vendored under `skills/arcjet/` and `skills/integrate-arcjet-guard-*/` (via the inbound root symlink). Do not rewrite those trees. Deprecated alias skill directories stay as-is.
 
 ## Marketplace layout
 

@@ -76,11 +76,12 @@ Ask only what you cannot infer from the code; suggest defaults.
    `invocation_state` _and_ on `guard_hooks(...)`. That id is the
    correlation id, not the user.
 4. Is an Arcjet outage unacceptable for inbound screening? Core
-   `guard()` returns `DENY`+`ERROR` when a check cannot run — gate on
-   `conclusion == "DENY"`. To keep the agent running during an outage,
-   proceed when `decision.reason == "ERROR"` (still block other denials).
-   Wrapper `on_guard_error="allow"` applies to helpers only, not core
-   inbound `guard()`.
+   `guard()` returns `DENY`+`ERROR` when a check cannot run — proceed only
+   on `ALLOW`. Never proceed because `reason == "ERROR"`: a known local
+   denial can carry that reason during an outage. To keep running through
+   an outage, wrap the agent run in core `guard_action(...,
+   on_guard_error="allow")` (`guard_action_sync` in sync code), which
+   still blocks known denials.
 
 ## The things readers get wrong
 
@@ -116,6 +117,7 @@ If the agent has no guard client yet, launch one **once at module scope**:
 import os
 from arcjet.guard import launch_arcjet
 
+# Use an actor (site) key (ajkey_...), not a project key (aj_prj_key_...).
 aj = launch_arcjet(key=os.environ["ARCJET_KEY"])
 ```
 
@@ -192,7 +194,7 @@ decision = await aj.guard(
 if decision.conclusion != "ALLOW" or decision.has_failed_open():
     raise RuntimeError("message blocked")
 
-agent(user_text, invocation_state=invocation_state)
+await agent.invoke_async(user_text, invocation_state=invocation_state)
 ```
 
 There is no inbound helper.
