@@ -25,6 +25,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
+  `c368ac3` (2026-12-29, [arcjet/skills#77](https://github.com/arcjet/skills/pull/77)), which covers skills#75–#78.
+  Files were copied at that SHA, then `dprint` was applied. Guard examples proceed only on `ALLOW`, because an
+  incomplete required live check now returns `DENY` with reason `ERROR`. Also updates HTTP sensitive-info errors,
+  middleware placement, moderation categories, Vercel Eve `/v1`, coding-agent hooks, and the CLI and MCP workflows, and
+  marks `@arcjet/deno` and `@arcjet/redact` as removed. Versions: `@arcjet/*` 1.17.0, PyPI `arcjet` 1.7.0, `arcjet-go`
+  v1.5.0. Deprecated alias skill directories are unchanged; `evals/` is not vendored.
+- Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
   `a3efa1d` (2026-11-11, [arcjet/skills#74](https://github.com/arcjet/skills/pull/74)), which covers skills#69–#74 and
   the docs sync through arcjet-docs#1008. Files were copied at that SHA, then `dprint` was applied. Adds the `integrate-arcjet-guard-google-adk-py` and
   `integrate-arcjet-guard-cloudflare-think` skills. Fixes the CLI bootstrap (`--fields` on list commands printed `{}`;

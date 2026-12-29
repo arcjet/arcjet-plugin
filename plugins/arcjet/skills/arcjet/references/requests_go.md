@@ -4,7 +4,7 @@ Request protection inspects `net/http` requests (headers, IP, body) on API route
 
 ## Installation
 
-The current release is **`github.com/arcjet/arcjet-go` v1.3.0** (verified November 11, 2026), which `go get ...@latest` resolves. It requires Go 1.25+. Web Bot Auth (`SIGNED_BOT:`) needs v1.3.0. If the project uses an older Go toolchain, warn the user and stop until it is upgraded.
+Install the current SDK with `go get github.com/arcjet/arcjet-go@latest`. It requires Go 1.26+. Web Bot Auth (`SIGNED_BOT:`) needs v1.3.0+. `CATEGORY:AI_AGENT` and `Decision.IsAIAgent()` need v1.4.0. If the project uses an older Go toolchain, warn the user and stop until it is upgraded.
 
 Install with `go get github.com/arcjet/arcjet-go@latest`, not by editing `go.mod`. Read the installed package docs for exact signatures.
 
@@ -40,7 +40,7 @@ Call `Protect(ctx, r, ...)` inside each route handler, once per request. Do not 
 ```go
 decision, err := security.Client.Protect(r.Context(), r)
 if err != nil {
-	log.Printf("arcjet: %v", err) // decision is ERROR and IsAllowed() is true
+	log.Printf("arcjet: %v", err) // decision is ERROR; IsAllowed() is false (v1.5.0+)
 }
 if decision.IsDenied() {
 	if decision.Reason.IsRateLimit() {
@@ -60,7 +60,7 @@ if err != nil || decision.IsErrored() {
 
 Order: reason-specific arms → catch-all `IsDenied()` (403) → `err` / `IsErrored()`. Without the catch-all, a remote-rule denial passes. Fail closed (503) on prompt-injection and sensitive-info routes; Shield, bot, and rate-limit routes may log and continue.
 
-On a Decide transport failure, `Protect` returns an `ERROR` decision alongside `err`. `IsAllowed()` and `IsErrored()` are both true – do not treat a missing `err` as the only fail-open signal. Programmer errors (nil client, nil request) still return the zero `Decision{}`.
+On a Decide transport failure, `Protect` returns an `ERROR` decision alongside `err` (not converted to DENY). From **v1.5.0**, `IsAllowed()` is **false** for ERROR; `IsErrored()` is true. Code that serves only when `IsAllowed()` is true now blocks when Arcjet cannot decide. To keep the old serve-on-ERROR behaviour: `IsAllowed() || Conclusion == ConclusionError`. Do not use `IsErrored()` for that (also true for some denials). Programmer errors (nil client, nil request) still return the zero `Decision{}`.
 
 Use `client.WithRule(...)` to derive a route-specific client when a handler needs extra rules beyond the shared base protection. Derived clients share the parent cache. Separate `NewClient` calls do not. `WithRule` returns `(*arcjet.Client, error)`, so construct derived clients during initialization and handle the error rather than ignoring it.
 
@@ -69,14 +69,14 @@ Use `client.WithRule(...)` to derive a route-specific client when a handler need
 For rule selection and rate-limiting strategy comparisons, see [Choose protections](choosing_protections.md).
 
 - `Shield` – always include. Set `ShieldOptions{Mode: arcjet.ModeLive}` to enforce. **Every HTTP Protect rule defaults to dry run** when `Mode` is the zero value – not only Shield.
-- `DetectBot` – request-based only; pass exactly one of `Allow` or `Deny`. Web Bot Auth signers go in the same lists, by catalog name (`CHATGPT_AGENT`, `BROWSERBASE`, …) or as `SIGNED_BOT:https://<host>/.well-known/http-message-signatures-directory`. See [Web Bot Auth](#web-bot-auth).
+- `DetectBot` – request-based only; pass exactly one of `Allow` or `Deny`. `BotCategoryAIAgent` / `CATEGORY:AI_AGENT` (v1.4.0+) is the on-demand AI-agent slice of `CATEGORY:AI` — denying `CATEGORY:AI` also blocks agents. Check a LIVE decision with `decision.IsAIAgent()`. Web Bot Auth signers go in the same lists, by catalog name (`CHATGPT_AGENT`, `BROWSERBASE`, …) or as `SIGNED_BOT:https://<host>/.well-known/http-message-signatures-directory`. See [Web Bot Auth](#web-bot-auth).
 - Rate limits – `TokenBucket`, `FixedWindow`, `SlidingWindow`; use `WithRequested(n)` for variable-cost calls and `WithCharacteristics(...)` for user/session keys.
 - `ValidateEmail` / `ProtectSignup` – signup and login forms. `ProtectSignup` returns `[]Rule` (bot + email + rate limit) – assign it to `Config.Rules` or `append` other rules. It is not a single composite rule like JS `protectSignup`.
 - `SensitiveInfo` – scans text on-device; pass text with `WithSensitiveInfoValue(...)`. Always set `Backend` (see [Sensitive information](#sensitive-information)).
 - `DetectPromptInjection` – pass untrusted user text with `WithDetectPromptInjectionMessage(...)`. No threshold option. Max 128 KiB per call; a LIVE rule denies larger text. Missing or empty text is an ERROR decision (fails open), so a forgotten message silently allows.
 - `Filter` – block by IP metadata, country, VPN/proxy/Tor, or request-local fields.
 
-`NewClient` and `WithRule` sort local Protect rules like JS: SensitiveInfo → Filter → Shield → RateLimit → Bot → Email → PromptInjection. Same-priority rules keep declaration order. Do not treat Go Protect as declaration-order evaluation. SensitiveInfo-first is a privacy property – it denies before another rule can forward the payload.
+`NewClient` and `WithRule` sort local Protect rules like JS: SensitiveInfo → Filter → Shield → RateLimit → Bot → Email → PromptInjection. Same-priority rules keep declaration order. Do not treat Go Protect as declaration-order evaluation. A local sensitive-info denial stops evaluation before a remote scanner receives the text. If text must stay on-device until it passes screening, run the local check separately and handle errors before sending it to a remote scanner.
 
 ## Sensitive information
 
@@ -97,7 +97,7 @@ arcjet.SensitiveInfo(arcjet.SensitiveInfoOptions{
 ```
 
 - Without `Backend` only email, phone, IP, and card are detected. Set it on every rule; `rampart.Entities()` returns the full set.
-- **Length limit:** Rampart denies input over `rampart.Options.MaxInputChars` (default **4,096** code points – far lower than JS/Python; raise it for long fields) **without scanning any of it** – it never scans a prefix and lets the rest through. The denial has an ERROR reason: `decision.IsDenied()` and `decision.Reason.IsError()` are true, `Reason.IsSensitiveInfo()` is false, so an arm that checks only the sensitive-info reason lets it through – keep the catch-all deny. Optionally answer 413. `DRY_RUN` logs a warning and doesn't deny. The limit must be a positive integer; there is no unlimited setting. For longer text or PHI, use the server-side detector (`SERVER` input, ~100 KB per value). Don't add your own length pre-check. A custom backend declares its limit by implementing `SensitiveInfoBackendLimiter` (`MaxInputChars() int`). Calling `Detect` directly still scans only the prefix.
+- **Length limit:** Rampart denies input over `rampart.Options.MaxInputChars` (default **100,000** code points from v1.5.0; 4,096 before) **without scanning any of it** – it never scans a prefix and lets the rest through. The denial has an ERROR reason: `decision.IsDenied()` and `decision.Reason.IsError()` are true, `Reason.IsSensitiveInfo()` is false, so an arm that checks only the sensitive-info reason lets it through – keep the catch-all deny. Optionally answer 413. `DRY_RUN` logs a warning and doesn't deny. The limit must be a positive integer; there is no unlimited setting. For longer text or PHI, use the server-side detector (`SERVER` input, ~100 KB per value). Don't add your own length pre-check. A custom backend declares its limit by implementing `SensitiveInfoBackendLimiter` (`MaxInputChars() int`). Calling `Detect` directly still scans only the prefix.
 - Custom detection is `rampart.Options.Recognizers` (`append(rampart.DefaultRecognizers, fn)`, `fn func(string) []rampart.DetectedSpan`, byte offsets). Recognizers win over the model on overlap. `Config.SensitiveInfoDetect` and `ContextWindowSize` are ignored by Rampart.
 - Arcjet receives entity types and positions, never the matched text. PHI types (`MEDICAL_RECORD_NUMBER`, …) are not detected on-device; they need the server-side detector in a remote Guard policy.
 
