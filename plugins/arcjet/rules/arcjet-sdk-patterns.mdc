@@ -9,15 +9,16 @@ globs:
 ## Arcjet SDK Patterns
 
 - Create ONE Arcjet client instance per app, reuse via import. Never instantiate inside a request handler.
-- Call `protect()` inside route handlers, NOT in middleware (middleware lacks route context and fires on every request).
+- Call `protect()` in route handlers by default. If you use middleware, scope it to protected routes and call `protect()` once per request.
 - Call `protect()` only ONCE per request. Multiple calls cause double-counting for rate limits.
 - Use `withRule()` to add route-specific rules to the shared instance: `aj.withRule(tokenBucket({...}))`.
-- Handle `decision.isDenied()` (JS) / `decision.is_denied()` (Python):
+- Handle `decision.isDenied()` (JS) / `decision.is_denied()` (Python). Check the reason only inside this branch, because allowed decisions carry a reason too:
   - 429 for rate limits
   - 403 for bot/shield/filter
-  - 400 for sensitive info
-  - then a catch-all `isDenied()` / `is_denied()` → 403 (remote-rule denials only land here)
+  - 400 for invalid email, sensitive info, and prompt injection
+  - then a default 403 (remote-rule denials only land here)
 - Handle `decision.isErrored()` / `decision.is_error()` — Arcjet fails open. Log and allow for Shield, bots, and rate limits; return 503 on routes that send text to a model or screen PII.
+- In JS, omitting `mode` means `DRY_RUN`; in Python, omitting it raises `TypeError`.
 - Start new rules in `"DRY_RUN"` mode. Verify via dashboard or MCP `list-requests`, then switch to `"LIVE"`.
 - Never hardcode `ARCJET_KEY`. Use environment variables (`.env.local` for Next.js, `.env` for others).
 - Ref: https://docs.arcjet.com/llms.txt

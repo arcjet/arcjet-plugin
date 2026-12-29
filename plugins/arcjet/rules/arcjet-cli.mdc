@@ -11,7 +11,7 @@ globs:
 
 The plugin connects to the Arcjet MCP server by default. Prefer MCP tool calls
 for the read-side analysis hot path — `list-teams`, `list-sites`,
-`get-site-key`, `list-requests`, `get-request-details`, `explain-decision`,
+`list-requests`, `get-request-details`, `explain-decision`,
 `analyze-traffic`, `get-anomalies`, `investigate-ip`, `get-dry-run-impact`,
 `get-security-briefing`, and rule CRUD (`list-rules`, `create-rule`,
 `update-rule`, `delete-rule`, `promote-rule`). MCP returns structured data and
@@ -56,8 +56,12 @@ arcjet sites get-key --site-id site_01abc123 --output json --fields key
 
 `sites create`, `projects create`, and `rules create/update/delete/promote`
 change nothing without `--confirm`: they print a preview and exit `4`. Show the
-user `changes`, then run `confirmCommand`. Don't pass `--confirm` on the first
-run. Guard decisions: `guards list` → `guards details --decision-id gdec_…`
+user `changes`, then run `confirmCommand` (if `arcjet` isn't on
+`PATH`, replace it with `npx -y @arcjet/cli@latest`). `rules update` replaces
+the whole rule: `--mode` alone on a bot rule clears its lists and blocks every
+detected bot, so use `rules promote` to go LIVE. Don't pass `--confirm` on the first
+run. Guard decisions: `guards list --site-id <id>` →
+`guards details --site-id <id> --decision-id gdec_…`
 (there is no `guards explain`).
 
 ## Authentication

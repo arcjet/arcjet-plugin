@@ -9,14 +9,14 @@ globs:
 
 ## Arcjet + Python
 
-- Install: `pip install arcjet`
+- Install: `pip install arcjet` (Python >= 3.11). For tools, agents, and jobs use `arcjet.guard`, not `protect()`.
 - Async client (FastAPI): `aj = arcjet(key=..., rules=[...])`
 - Sync client (Flask): `aj = arcjet_sync(key=..., rules=[...])`
-- Rule functions use snake_case: `shield()`, `detect_bot()`, `token_bucket()`, `fixed_window()`, `sliding_window()`, `detect_sensitive_info()`, `validate_email()`, `detect_prompt_injection()`.
+- Rule functions use snake_case: `shield()`, `detect_bot()`, `token_bucket()`, `fixed_window()`, `sliding_window()`, `detect_sensitive_info()`, `validate_email()`, `detect_prompt_injection()`. Every factory requires `mode=`. `detect_bot` and `validate_email` take exactly one of `allow` / `deny`.
 - Use `Mode.LIVE` / `Mode.DRY_RUN` enums, not strings.
 - Bot categories: `BotCategory.SEARCH_ENGINE`, not string literals.
-- Sensitive info types: `SensitiveInfoType.EMAIL`, `SensitiveInfoType.CREDIT_CARD_NUMBER`, etc.
-- Decision API: `decision.is_denied()`, `decision.is_allowed()`, `decision.is_error()`.
+- Sensitive info types: `SensitiveInfoEntityType.EMAIL`, `SensitiveInfoEntityType.CREDIT_CARD_NUMBER`, etc.
+- Decision API: `decision.is_denied()`, `decision.is_allowed()`, `decision.is_error()`. On an error decision both `is_denied()` and `is_allowed()` are false, so handle `is_error()`; return 503 on routes that scan text.
 - Reason types: `decision.reason_v2.type` returns `"BOT"`, `"RATE_LIMIT"`, `"SHIELD"`, etc.
 - IP analysis: `decision.ip.is_hosting()`, `decision.ip.is_vpn()`, `decision.ip.is_tor()`.
 - Ref: https://docs.arcjet.com/llms.txt

@@ -24,6 +24,9 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Corrected rules, the security-analyst agent, and README against the released SDKs, CLI, and MCP server:
+  scoped middleware is allowed, `@arcjet/deno` is gone, `SensitiveInfoEntityType` is the Python enum, and the
+  Homebrew and release links work.
 - Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
   `c368ac3` (2026-12-29, [arcjet/skills#77](https://github.com/arcjet/skills/pull/77)), which covers skills#75–#78.
   Files were copied at that SHA, then `dprint` was applied. Guard examples proceed only on `ALLOW`, because an
