@@ -2,7 +2,7 @@
 name: integrate-arcjet-guard-google-adk-py
 description: Integrate Arcjet Guard into Python Google ADK — assign guard_tool to LlmAgent(before_tool_callback=), put guard_plugin first on Runner(plugins=) so a deny dict with arcjetDenied skips the tool, and read a caller-owned id via google_adk_context. Use when asked to add Arcjet to google-adk, Google ADK Python, rate limit those tools, screen inbound messages, or block prompt injection / PII. This is Python google-adk 2.x, not JS @google/adk and not @google/genai.
 license: Apache-2.0
-compatibility: Requires Python >= 3.10 and official google-adk>=2.0.0,<3 via the published arcjet[google-adk] extra (safe extra, no chromadb). Install with pip install or uv add. This is LlmAgent.before_tool_callback plus Runner BasePlugin. DENY is a skip dict with arcjetDenied.
+compatibility: Requires Python >= 3.11 for arcjet 1.7.0 (Python 3.10 resolves to arcjet 1.5.0). Needs official google-adk>=2.0.0,<3 via the published arcjet[google-adk] extra (safe extra, no chromadb). Install with pip install or uv add. This is LlmAgent.before_tool_callback plus Runner BasePlugin. DENY is a skip dict with arcjetDenied.
 metadata:
   author: arcjet
   type: core
@@ -58,11 +58,7 @@ Both helpers evaluate Guard and, on `DENY` or unevaluated Guard
 under the default `on_guard_error="deny"`, return a deny dict so
 the original tool function never runs. Fail closed: always return
 that deny dict on error — do not return `None` (that executes the
-tool) and do not raise. On ALLOW they return `None`. Same
-fail-closed default as
-[#196](https://github.com/arcjet/arcjet-py/pull/196): only
-`"allow"` fails open; a `DENY` always blocks. Core `guard()` still
-fails open (`has_failed_open()`).
+tool) and do not raise. On ALLOW they return `None`. The default blocks unavailable checks. Set `on_guard_error="allow"` only when this operation can proceed after an eligible availability failure. Service denials and completed live-rule denials still block.
 
 `guard_tool` is the positional callback
 `(tool, args, tool_context)`. `guard_plugin` is the keyword-only
@@ -92,9 +88,7 @@ There is no inbound helper. Agent / model callbacks
 (`before_model_callback`, `before_run_callback`,
 `on_user_message_callback`) are not this policy gate. Call
 `aj.guard(...)` in the application and **act on the decision**.
-Core `guard()` fails open: `ALLOW` is not proof the rules ran.
-Gate on `decision.has_failed_open()` if this call site must fail
-closed; `guard_tool` / `guard_plugin` already default to that.
+Proceed only on `ALLOW`. On arcjet 1.7.0+, an incomplete required live check produces `DENY` with reason `ERROR`. With earlier versions, also reject `decision.has_failed_open()`.
 
 ## `actor` / `inputs` — a missing required one denies
 
@@ -137,11 +131,12 @@ Ask only what you cannot infer from the code; suggest defaults.
    `runner.run_async(..., session_id=...)`. That id is the
    correlation id, not the user. Do not use `invocation_id` or a
    session-service auto-id.
-4. Is an Arcjet outage unacceptable? Every helper defaults to
-   `on_guard_error="deny"`. Ask explicitly about inbound screening
-   before `runner.run_async`: failing closed there means the run
-   does not start, so `"allow"` is a routine and legitimate choice
-   at that one call site.
+4. Is an Arcjet outage unacceptable for inbound screening? Core
+   `guard()` returns `DENY`+`ERROR` when a check cannot run — gate on
+   `conclusion == "DENY"`. To keep the agent running during an outage,
+   proceed when `decision.reason == "ERROR"` (still block other denials).
+   Wrapper `on_guard_error="allow"` applies to helpers only, not core
+   inbound `guard()`.
 
 ## The things readers get wrong
 
@@ -296,10 +291,8 @@ decision = await aj.guard(
     rules=[inbound(user_text)],
     correlation_id=derived.correlation_id,
 )
-if decision.conclusion == "DENY":
+if decision.conclusion != "ALLOW" or decision.has_failed_open():
     raise RuntimeError("message blocked")
-if decision.has_failed_open():
-    raise RuntimeError("inbound guard unavailable")
 
 async for event in runner.run_async(
     user_id=user_id,
@@ -333,8 +326,7 @@ uncorrelated rather than joined to a generated id.
 ## Verify the integration
 
 1. `python -m py_compile` (or the project's type-check) passes.
-2. Exercise inbound PI (before `run_async`, including
-   `has_failed_open()`), a `guard_tool` deny-dict skip
+2. Exercise inbound PI (before `run_async`, including an unavailable scan), a `guard_tool` deny-dict skip
    (`arcjetDenied: true`), a `guard_plugin` deny-dict skip, `None`
    execute, first-plugin short-circuit (Arcjet first), no-raise,
    never-`{}`, never-mint, omitted `actor` / `inputs` (remote
