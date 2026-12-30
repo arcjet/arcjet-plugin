@@ -28,6 +28,11 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   scoped middleware is allowed, `@arcjet/deno` is gone, `SensitiveInfoEntityType` is the Python enum, and the
   Homebrew and release links work.
 - Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
+  `6f05466` (2026-12-30, [arcjet/skills#81](https://github.com/arcjet/skills/pull/81)).
+  Files were copied at that SHA, then `dprint` was applied. Says coding-agent hooks need an actor key, not a project
+  key, and adds the `get-project-key` and `get-project-quota` MCP tools. Deprecated alias skill directories are
+  unchanged; `evals/` is not vendored.
+- Synced the vendored skill tree with [arcjet/skills](https://github.com/arcjet/skills) `main` at
   `67e0e0c` (2026-12-29, [arcjet/skills#80](https://github.com/arcjet/skills/pull/80)), which covers skills#79–#80.
   Files were copied at that SHA, then `dprint` was applied. Says SDKs need an actor key, not a project key. Corrects the outage advice, CLI `rules update` guidance, and several examples, and adds SDK
   gotchas. Deprecated alias skill directories are unchanged; `evals/` is not vendored.
